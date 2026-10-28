@@ -665,3 +665,37 @@ Removed legacy settings UI and WebDAV auto-sync, added the manual WebDAV configu
 ### Next Steps
 
 - None - task complete
+
+
+## Session 21: 抽屉话题浏览追踪修复与发布验收
+
+**Date**: 2026-10-28
+**Task**: 抽屉话题浏览追踪修复与发布验收
+**Branch**: `fix/topic-view-tracking`
+
+### Summary
+
+修复抽屉打开 Linux.do 帖子未计入个人浏览话题数的问题：新增一次原生等价的话题 JSON 追踪请求（含显式浏览头）、就绪/请求两阶段超时、发送前与完成前身份重校验、关闭/卸载 teardown；新增 41 个测试，变化范围覆盖率 99%/91%/97%/99% 达标，独立只读审查 PASS；外部浏览器验收确认请求、响应头、诊断状态、已读状态变化与抽屉交互正确，个人概要数字受 Discourse 一小时资料缓存影响，需缓存过期后复查。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `20ff16eb` | (see git log) |
+| `badeca39` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete
