@@ -1,0 +1,4 @@
+{"file":".trellis/spec/frontend/component-guidelines.md","reason":"Verify unchanged iframe controls/sandbox/chrome/history ownership and canonical topic URL propagation against actual diff."}
+{"file":".trellis/spec/frontend/quality-guidelines.md","reason":"Review command accuracy, source/metadata hygiene, coverage limitations, and actual extension-loaded browser evidence; use relevant heading ranges instead of full-file dumps."}
+{"file":".trellis/spec/guides/code-reuse-thinking-guide.md","reason":"Review helper cohesion and reuse of current same-origin topic normalization without unrelated refactoring."}
+{"file":".trellis/tasks/10-27-topic-view-tracking/research/tracking-evidence.md","reason":"Distinguish personal topics_entered from visit timestamps/read timings; verify server-side uniqueness and avoid unsupported live/backend claims."}

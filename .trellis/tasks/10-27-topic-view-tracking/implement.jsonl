@@ -1,0 +1,4 @@
+{"file":".trellis/spec/frontend/component-guidelines.md","reason":"Preserve drawer iframe ownership, exact sandbox, existing controls, cleanup, and topic URL canonicalization; consult the drawer and URL canonicalization sections."}
+{"file":".trellis/spec/frontend/quality-guidelines.md","reason":"Use actual lint/typecheck/test scripts and extension-loaded browser validation; locate finish-work, real-browser, and overlay/AutoImport sections before range-reading this large file."}
+{"file":".trellis/spec/guides/code-reuse-thinking-guide.md","reason":"Reuse existing URL validation and avoid a duplicate generic tracking framework."}
+{"file":".trellis/tasks/10-27-topic-view-tracking/research/tracking-evidence.md","reason":"Counter source and official tests, explicit browser-view header contract, native iframe uncertainty, model mapping, and validation constraints."}

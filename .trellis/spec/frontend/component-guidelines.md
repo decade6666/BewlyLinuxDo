@@ -233,6 +233,80 @@ The site helper is the single source of truth for Linux.do topic canonicalizatio
 
 ---
 
+## Scenario: Linux.do Drawer Topic-View Tracking
+
+### 1. Scope / Trigger
+
+- Trigger: changing the drawer's initial-topic browser-view fallback, its transport, or iframe teardown.
+- Applies to `src/sites/linuxDoTopicTracking.ts`, `src/components/IframeDrawer.vue`, and their dedicated tracking tests. Native in-frame SPA navigation remains owned by Discourse.
+
+### 2. Signatures
+
+```typescript
+export function createLinuxDoTopicVisitTracker(
+  onResult: (result: LinuxDoTopicTrackingResult) => void,
+): LinuxDoTopicVisitTracker
+// tracker.onLoad(frame: HTMLIFrameElement | null, expectedUrl: string): void
+// tracker.stop(): void
+```
+
+### 3. Contracts
+
+| Boundary | Required behavior |
+|---|---|
+| Eligibility | Reuse `normalizeLinuxDoTopicUrl`; expected and actual document URLs must resolve to the same HTTPS Linux.do topic ID. Slug correction is allowed. Require a connected frame, the same accessible document, `#topic-title`, and `.topic-body .cooked`. |
+| Readiness | Observe only the requested document for at most 10 seconds; do not claim presence while the host tab is hidden. Detach the readiness deadline, observer, and visibility listener when dispatch starts. |
+| Request | One same-origin GET `/t/<id>.json?track_visit=true`, `cache: no-store`, `redirect: error`, browser-managed `credentials: same-origin`; headers `Accept: application/json`, `X-Requested-With: XMLHttpRequest`, `Discourse-Present: true`, `Discourse-Track-View: true`, and validated `Discourse-Track-View-Topic-Id`. |
+| Request lifetime | A separate 8-second abort bound includes response-body consumption and classification, not merely receipt of headers. Pending visibility callbacks cannot start a second request. |
+| Completion | Recheck connected frame, document identity, generation, and actual topic URL before recording/publishing outcomes; an old topic/document cannot receive a later accepted result. |
+| Accounting | Server-side user/topic uniqueness owns distinct-topic counting. Visit timestamps alone are not `topics_entered`; no fake `/topics/timings`, bulk replay, POST `/pageview`, or persistent client tracking history. |
+| Ownership | One tracker per mounted drawer. `stop()` is idempotent and terminal for that instance; abort/detach it before `about:blank` resource release and on unmount. Never move host history into the drawer. |
+| Diagnostics | Expose only the fixed status through `data-bewly-topic-tracking`; do not expose tokens, page text, user data, raw errors, or claim a verified personal increment from request classification. |
+
+### 4. Validation & Error Matrix
+
+| Condition | Outcome |
+|---|---|
+| Blank, inaccessible, detached, cross-origin, wrong-topic, challenge, or login document | Skip; do not send merely because `src` was a topic URL. |
+| Native content/visibility never becomes eligible within readiness bound | `skipped` with a fixed reason; no automatic retry loop. |
+| Valid JSON with matching topic ID and either `x-discourse-trackview` or `x-discourse-browserpageview` equal to `1` | `accepted` request classification, not proof of a synchronous personal-counter increment. |
+| Valid matching JSON without a positive tracking signal | `unconfirmed`; HTTP 200 is insufficient. |
+| HTTP, JSON, network, or timeout failure | `failed` with a fixed reason and optional HTTP status; do not block readable content or suppress later real opens for hours. |
+| SPA topic changes before send or frame/document changes before completion | Discard old work; do not add fallback tracking for the newly navigated SPA topic. |
+
+### 5. Good/Base/Bad Cases
+
+- Good: a first rendered topic gets one explicit native-equivalent view request, whose acceptance and eventual personal credit are verified separately.
+- Base: native tracking already counted the topic; server uniqueness prevents another distinct-topic increment.
+- Bad: a visibility toggle dispatches twice, the readiness deadline cancels an otherwise timely request, the body outlives its abort bound, or an old document publishes acceptance after replacement.
+
+### 6. Tests Required
+
+- Helper regressions: initial eligibility/headers/results, delayed content, hidden tabs, duplicate pending/accepted loads, retry on a later load, abort, and cleanup.
+- Lifecycle regressions: repeated visibility transitions while pending; readiness near 10 seconds followed by a normal response; response body stalled past 8 seconds; same-document topic changes before dispatch; document replacement before completion.
+- Real-component integration: diagnostic attribute, actual load wiring, and pending-work cancellation through close, Escape, new-tab action, and unmount. Keep existing sandbox/chrome/URL/history regression tests green.
+- Live personal-counter acceptance requires the freshly built extension, an authenticated user, and a genuinely unvisited topic. Report browser/login/network blockers explicitly; mocked DOM and tracking headers cannot substitute for this observation.
+- Do not treat an unchanged profile count within one hour of the visit as failure: `UsersController#summary` caches the serialized summary for one hour, so confirm after cache expiry or read `topic_views`/`user_stats` directly.
+
+### 7. Wrong vs Correct
+
+Wrong: treat visibility changes as permission to dispatch again and leave the content-readiness deadline active during the request.
+
+```typescript
+sendAttemptRequest(attempt)
+```
+
+Correct: guard the pending phase and detach readiness resources before starting the independently bounded request.
+
+```typescript
+if (attempt.finished || attempt.requestDispatched)
+  return
+attempt.requestDispatched = true
+detachReadinessWatchers(attempt)
+```
+
+---
+
 ## Component Structure
 
 - Use `<script setup lang="ts">` for Vue single-file components.

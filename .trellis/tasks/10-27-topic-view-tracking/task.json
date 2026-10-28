@@ -1,0 +1,58 @@
+{
+  "id": "topic-view-tracking",
+  "name": "topic-view-tracking",
+  "title": "修复查看帖子未记录话题浏览",
+  "description": "分析自定义话题阅读链路与 Discourse 浏览追踪，修复真实阅读未计入浏览记录的问题",
+  "status": "in_progress",
+  "dev_type": "frontend",
+  "scope": "topic-tracking",
+  "package": null,
+  "priority": "P2",
+  "creator": "decade6666",
+  "assignee": "decade6666",
+  "createdAt": "2026-10-27",
+  "completedAt": null,
+  "branch": "fix/topic-view-tracking",
+  "base_branch": "main",
+  "worktree_path": "/home/decade/BewlyLinuxDo-worktrees/fix-topic-view-tracking",
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "src/sites/linuxDoTopicTracking.ts",
+    "src/components/IframeDrawer.vue",
+    "src/tests/linuxDoTopicTracking.spec.ts",
+    "src/tests/linuxDoDrawerTracking.spec.ts",
+    "package.json",
+    "pnpm-lock.yaml"
+  ],
+  "notes": "Implementation, A's automated verification, and independent review (PASS) completed. External live acceptance on 2026-10-28 passed request contract, headers, diagnostic state, read-state change, Escape, new-tab, and scrolling; the profile summary number remained 2,502, which is consistent with Discourse's one-hour summary cache and leaves only the post-cache recheck unobserved. 2 non-blocking code/test follow-ups remain unfixed by design. Full lint has 16 pre-existing errors. Wrap-up requested by the user on 2026-10-28.",
+  "meta": {
+    "relay": {
+      "model_a_approved": "gpt-6.1-sol[1M]",
+      "model_a_session_observed": "claude-opus-5-5[1M] (03:10Z), gpt-6.1-sol[1M] (05:09Z), deepseek-v4.1-flash-1017 (05:43Z)",
+      "model_a_change_first_observed": "2026-10-28T03:10:34Z",
+      "model_a_reapproval_required": false,
+      "wrapup_authorized_by_user": "测试没有问题，收尾 (2026-10-28)",
+      "model_b_alias": "sonnet",
+      "model_b_resolved": "claude-sonnet-5-5",
+      "model_b_estimated_cost_usd": 1.9315904,
+      "review_alias": "fable",
+      "review_environment_mapping": "claude-opus-5-5[1M]",
+      "review_status": "completed",
+      "review_resolved_model": "claude-opus-5-5[1M]",
+      "review_verdict": "PASS",
+      "review_read_only_verified": true,
+      "review_estimated_cost_usd": 3.5955672,
+      "remaining_non_blocking": [
+        "src/tests/linuxDoDrawerTracking.spec.ts:160 - strengthen close/unmount abort assertions",
+        "src/sites/linuxDoTopicTracking.ts:83 - consolidate duplicated cleanup paths"
+      ],
+      "rounds_used": 1,
+      "plan_approved": true,
+      "target_metric": "personal_topics_entered"
+    }
+  }
+}
