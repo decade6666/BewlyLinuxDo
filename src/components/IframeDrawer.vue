@@ -3,6 +3,8 @@ import { onKeyStroke } from '@vueuse/core'
 
 import Button from '~/components/Button.vue'
 import { applyLinuxDoDrawerChrome } from '~/sites/linuxDo'
+import type { LinuxDoTopicTrackingStatus } from '~/sites/linuxDoTopicTracking'
+import { createLinuxDoTopicVisitTracker } from '~/sites/linuxDoTopicTracking'
 import { openLinkToNewTab } from '~/utils/main'
 
 const props = defineProps<{
@@ -41,7 +43,11 @@ const headerShow = ref(false)
 const iframeRef = ref<HTMLIFrameElement | null>(null)
 const showIframe = ref<boolean>(false)
 const delayCloseTimer = ref<ReturnType<typeof setTimeout> | null>(null)
+const trackingStatus = ref<LinuxDoTopicTrackingStatus>('idle')
 const drawerTopOffset = computed(() => headerShow.value ? 'var(--bew-top-bar-height)' : '0px')
+const topicVisitTracker = createLinuxDoTopicVisitTracker((result) => {
+  trackingStatus.value = result.status
+})
 
 onMounted(() => {
   show.value = true
@@ -97,9 +103,12 @@ function handleIframeLoad() {
   showIframe.value = true
   iframeRef.value?.contentWindow?.addEventListener('keydown', handleIframeKeydown)
   applyLinuxDoDrawerChrome(iframeRef.value?.contentDocument)
+  topicVisitTracker.onLoad(iframeRef.value, props.url)
 }
 
 async function releaseIframeResources() {
+  topicVisitTracker.stop()
+
   if (iframeRef.value) {
     iframeRef.value.contentWindow?.removeEventListener('keydown', handleIframeKeydown)
     iframeRef.value.src = 'about:blank'
@@ -179,6 +188,7 @@ onKeyStroke('Escape', handleEscape, { target: window })
             v-show="showIframe"
             ref="iframeRef"
             :src="props.url"
+            :data-bewly-topic-tracking="trackingStatus"
             sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             frameborder="0"
             pointer-events-auto
