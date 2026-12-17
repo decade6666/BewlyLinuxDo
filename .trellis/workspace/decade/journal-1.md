@@ -699,3 +699,36 @@ Removed legacy settings UI and WebDAV auto-sync, added the manual WebDAV configu
 ### Next Steps
 
 - None - task complete
+
+
+## Session 22: 抽屉打开性能优化与加载状态
+
+**Date**: 2026-12-17
+**Task**: 抽屉打开性能优化与加载状态
+**Branch**: `fix/drawer-open-perf`
+
+### Summary
+
+去掉 iframe 必须等 load 才显示的等待：同源文档就绪轮询 + 提前注入隐藏站点 chrome 样式 + 本地化加载中指示（保留到正文标题/正文元素出现或 load/complete 兜底），新增 iframeDrawerReveal 行为测试并更新前端规范。
+
+### Main Changes
+
+(Add details)
+
+### Git Commits
+
+| Hash | Message |
+|------|---------|
+| `08a8f4e0` | (see git log) |
+
+### Testing
+
+- [OK] (Add test results)
+
+### Status
+
+[OK] **Completed**
+
+### Next Steps
+
+- None - task complete

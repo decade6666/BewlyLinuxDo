@@ -8,8 +8,8 @@
 
 <!-- @@@auto:current-status -->
 - **Active File**: `journal-1.md`
-- **Total Sessions**: 21
-- **Last Active**: 2026-10-28
+- **Total Sessions**: 22
+- **Last Active**: 2026-12-17
 <!-- @@@/auto:current-status -->
 
 ---
@@ -19,7 +19,7 @@
 <!-- @@@auto:active-documents -->
 | File | Lines | Status |
 |------|-------|--------|
-| `journal-1.md` | ~701 | Active |
+| `journal-1.md` | ~734 | Active |
 <!-- @@@/auto:active-documents -->
 
 ---
@@ -29,6 +29,7 @@
 <!-- @@@auto:session-history -->
 | # | Date | Title | Commits | Branch |
 |---|------|-------|---------|--------|
+| 22 | 2026-12-17 | 抽屉打开性能优化与加载状态 | `08a8f4e0` | `fix/drawer-open-perf` |
 | 21 | 2026-10-28 | 抽屉话题浏览追踪修复与发布验收 | `20ff16eb`, `badeca39` | `fix/topic-view-tracking` |
 | 20 | 2026-07-11 | WebDAV 版本化备份发布 | `85660b68` | `main` |
 | 19 | 2026-07-10 | Manual WebDAV settings dialog | `634b124b`, `e709101c`, `214c2694` | `main` |
