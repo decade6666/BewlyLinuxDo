@@ -4,7 +4,7 @@ import { onKeyStroke } from '@vueuse/core'
 import Button from '~/components/Button.vue'
 import { applyLinuxDoDrawerChrome } from '~/sites/linuxDo'
 import type { LinuxDoTopicTrackingStatus } from '~/sites/linuxDoTopicTracking'
-import { createLinuxDoTopicVisitTracker } from '~/sites/linuxDoTopicTracking'
+import { createLinuxDoTopicVisitTracker, hasLinuxDoTopicContent } from '~/sites/linuxDoTopicTracking'
 import { openLinkToNewTab } from '~/utils/main'
 
 const props = defineProps<{
@@ -19,30 +19,38 @@ const emit = defineEmits<{
 const drawerMessages = {
   en: {
     close: 'Close',
+    loading: 'Loading...',
     openInNewTab: 'Open in new tab',
   },
   'cmn-CN': {
     close: '关闭',
+    loading: '加载中...',
     openInNewTab: '在新标签页打开',
   },
   'cmn-TW': {
     close: '關閉',
+    loading: '載入中...',
     openInNewTab: '在新索引標籤開啓連結',
   },
   jyut: {
     close: '關閉',
+    loading: '撈緊...',
     openInNewTab: '喺新嘅分頁度打開連結',
   },
 } as const
 
 type DrawerLocale = keyof typeof drawerMessages
 
+const IFRAME_READY_POLL_INTERVAL_MS = 50
+
 const drawerLabels = drawerMessages[getDrawerLocale(navigator.language)]
 const show = ref(false)
 const headerShow = ref(false)
 const iframeRef = ref<HTMLIFrameElement | null>(null)
 const showIframe = ref<boolean>(false)
+const contentReady = ref(false)
 const delayCloseTimer = ref<ReturnType<typeof setTimeout> | null>(null)
+const iframeReadyTimer = ref<ReturnType<typeof setInterval> | null>(null)
 const trackingStatus = ref<LinuxDoTopicTrackingStatus>('idle')
 const drawerTopOffset = computed(() => headerShow.value ? 'var(--bew-top-bar-height)' : '0px')
 const topicVisitTracker = createLinuxDoTopicVisitTracker((result) => {
@@ -52,6 +60,7 @@ const topicVisitTracker = createLinuxDoTopicVisitTracker((result) => {
 onMounted(() => {
   show.value = true
   headerShow.value = true
+  startIframeReadyWatcher()
 })
 
 onBeforeUnmount(() => {
@@ -85,8 +94,64 @@ async function handleClose() {
 }
 
 function clearTimers() {
-  if (delayCloseTimer.value)
+  if (delayCloseTimer.value) {
     clearTimeout(delayCloseTimer.value)
+    delayCloseTimer.value = null
+  }
+  stopIframeReadyWatcher()
+}
+
+function stopIframeReadyWatcher() {
+  if (iframeReadyTimer.value) {
+    clearInterval(iframeReadyTimer.value)
+    iframeReadyTimer.value = null
+  }
+}
+
+function getDrawerDocument(): Document | null {
+  const doc = iframeRef.value?.contentDocument
+
+  if (!doc || !doc.documentElement || !doc.head || !doc.URL || doc.URL === 'about:blank')
+    return null
+
+  return doc
+}
+
+function revealIframe() {
+  const frame = iframeRef.value
+
+  if (!frame || showIframe.value)
+    return
+
+  showIframe.value = true
+  frame.contentWindow?.addEventListener('keydown', handleIframeKeydown)
+}
+
+function markContentReady() {
+  contentReady.value = true
+  stopIframeReadyWatcher()
+}
+
+function checkIframeReadiness() {
+  const doc = getDrawerDocument()
+
+  if (!doc)
+    return
+
+  applyLinuxDoDrawerChrome(doc)
+
+  const hasContent = hasLinuxDoTopicContent(doc)
+
+  if (doc.readyState !== 'loading' || hasContent)
+    revealIframe()
+
+  if (hasContent || doc.readyState === 'complete')
+    markContentReady()
+}
+
+function startIframeReadyWatcher() {
+  stopIframeReadyWatcher()
+  iframeReadyTimer.value = setInterval(checkIframeReadiness, IFRAME_READY_POLL_INTERVAL_MS)
 }
 
 function handleEscape(event: KeyboardEvent) {
@@ -100,13 +165,14 @@ function handleIframeKeydown(event: KeyboardEvent) {
 }
 
 function handleIframeLoad() {
-  showIframe.value = true
-  iframeRef.value?.contentWindow?.addEventListener('keydown', handleIframeKeydown)
   applyLinuxDoDrawerChrome(iframeRef.value?.contentDocument)
+  revealIframe()
+  markContentReady()
   topicVisitTracker.onLoad(iframeRef.value, props.url)
 }
 
 async function releaseIframeResources() {
+  stopIframeReadyWatcher()
   topicVisitTracker.stop()
 
   if (iframeRef.value) {
@@ -199,6 +265,20 @@ onKeyStroke('Escape', handleEscape, { target: window })
         </Transition>
       </div>
     </Transition>
+
+    <div
+      v-if="show && !contentReady"
+      class="iframe-drawer-loading"
+      :style="{ top: drawerTopOffset }"
+      pos="absolute left-0 bottom-0" z-1 bg="$bew-bg"
+      rounded="t-$bew-radius" w-full
+      flex="~ items-center justify-center gap-2"
+      role="status"
+      aria-live="polite"
+    >
+      <div class="i-svg-spinners:ring-resize text-2xl" aria-hidden="true" />
+      <span>{{ drawerLabels.loading }}</span>
+    </div>
   </div>
 </template>
 
@@ -241,6 +321,11 @@ onKeyStroke('Escape', handleEscape, { target: window })
 
 .iframe-drawer-content {
   height: auto;
+}
+
+.iframe-drawer-loading {
+  color: var(--bew-text-2);
+  font-size: 14px;
 }
 
 .drawer-enter-active,

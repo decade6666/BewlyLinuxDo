@@ -8,6 +8,10 @@ const TOPIC_TITLE_SELECTOR = '#topic-title'
 const TOPIC_BODY_SELECTOR = '.topic-body .cooked'
 const TRACKING_SIGNAL_HEADERS = ['x-discourse-trackview', 'x-discourse-browserpageview'] as const
 
+export function hasLinuxDoTopicContent(doc: Document | null | undefined): boolean {
+  return Boolean(doc?.querySelector(TOPIC_TITLE_SELECTOR) && doc?.querySelector(TOPIC_BODY_SELECTOR))
+}
+
 export type LinuxDoTopicTrackingStatus = 'idle' | 'pending' | 'accepted' | 'unconfirmed' | 'failed' | 'skipped'
 
 export type LinuxDoTopicTrackingReason =
@@ -154,10 +158,6 @@ export function createLinuxDoTopicVisitTracker(
     ids.add(topicId)
   }
 
-  function hasTopicContent(doc: Document): boolean {
-    return Boolean(doc.querySelector(TOPIC_TITLE_SELECTOR) && doc.querySelector(TOPIC_BODY_SELECTOR))
-  }
-
   function isHostDocumentHidden(): boolean {
     return document.visibilityState === 'hidden'
   }
@@ -221,7 +221,7 @@ export function createLinuxDoTopicVisitTracker(
     if (discardAttemptIfSuperseded(attempt))
       return
 
-    if (!hasTopicContent(attempt.doc))
+    if (!hasLinuxDoTopicContent(attempt.doc))
       return
 
     if (isHostDocumentHidden()) {
@@ -250,7 +250,7 @@ export function createLinuxDoTopicVisitTracker(
     }
     current = attempt
 
-    if (!hasTopicContent(doc)) {
+    if (!hasLinuxDoTopicContent(doc)) {
       attempt.observer = new MutationObserver(() => evaluateAttempt(attempt))
       attempt.observer.observe(doc, { childList: true, subtree: true })
     }

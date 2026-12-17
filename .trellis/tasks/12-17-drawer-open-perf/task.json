@@ -1,0 +1,31 @@
+{
+  "id": "drawer-open-perf",
+  "name": "drawer-open-perf",
+  "title": "优化抽屉打开速度",
+  "description": "减少点击主题后抽屉黑屏等待时间",
+  "status": "in_progress",
+  "dev_type": null,
+  "scope": null,
+  "package": null,
+  "priority": "P2",
+  "creator": "decade6666",
+  "assignee": "decade6666",
+  "createdAt": "2026-12-17",
+  "completedAt": null,
+  "branch": "fix/drawer-open-perf",
+  "base_branch": "main",
+  "worktree_path": "/home/decade/BewlyLinuxDo-worktrees/fix-drawer-open-perf",
+  "commit": null,
+  "pr_url": null,
+  "subtasks": [],
+  "children": [],
+  "parent": null,
+  "relatedFiles": [
+    "src/components/IframeDrawer.vue",
+    "src/sites/linuxDoTopicTracking.ts",
+    "src/tests/iframeDrawerReveal.spec.ts",
+    ".trellis/spec/frontend/component-guidelines.md"
+  ],
+  "notes": "Implemented early iframe reveal via same-origin readiness polling (no load gate), early hidden-chrome style injection, and localized loading indicator that stays until topic content markers render (load/readyState complete fallback). Shared hasLinuxDoTopicContent from linuxDoTopicTracking.ts. Added iframeDrawerReveal.spec.ts (11 tests) and updated component-guidelines spec. Validation: full vitest 14 files/342 tests passed; IframeDrawer.vue coverage 98.82% stmts / 98.14% branch / 92.85% funcs / 98.82% lines; vue-tsc exit 0; touched-file eslint clean; full pnpm lint has 20 pre-existing errors in unrelated .trellis archive/workspace files; pnpm build succeeded and worktree extension rebuilt. Live manual verification passed by user after syncing the rebuilt extension to the main checkout path.",
+  "meta": {}
+}
