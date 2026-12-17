@@ -1,6 +1,6 @@
 ---
 name: trellis-spec-bootstrap
-description: "使用平台无关的单 agent 工作流，为项目引导生成 Trellis 编码规范。适用于创建或刷新 .trellis/spec 指南、使用 GitNexus/ABCoder 或源码检查分析代码库、拆分包/层的 spec 工作，以及编写有真实代码库支撑的 spec 文档（拒绝空壳内容）。"
+description: "根据项目现有代码创建或刷新 .trellis/spec/ 下的编码规范。通过 GitNexus、ABCoder 或直接阅读源码分析项目，按软件包和代码层次整理实际做法，不使用占位内容。"
 ---
 
 # Trellis Spec Bootstrap

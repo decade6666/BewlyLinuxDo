@@ -23,7 +23,7 @@ This page only describes files that are visible and editable inside the user pro
 | Path | Usually editable? | Notes |
 | --- | --- | --- |
 | `.trellis/workflow.md` | Yes | Local workflow documentation and AI routing rules. |
-| `.trellis/config.yaml` | Yes | Project configuration, hooks, packages, journal line limits, and related settings. |
+| `.trellis/config.yaml` | Yes | Project configuration, hooks, packages, relay models, journal line limits, and related settings. |
 | `.trellis/spec/` | Yes | Project specs, intended to be updated regularly by users and AI. |
 | `.trellis/tasks/` | Yes | Task material and research artifacts, maintained by the task workflow. |
 | `.trellis/workspace/` | Yes | Session records, usually written by `add_session.py`. |
@@ -33,19 +33,26 @@ This page only describes files that are visible and editable inside the user pro
 | `.trellis/.version` | No | Trellis version record used by update/migration logic. |
 | `.trellis/.template-hashes.json` | No | Template hash record. Do not hand-write business rules here. |
 
-## Platform Directories
+## `.claude/`
 
-Different platforms generate different directories. Common categories:
+```text
+.claude/
+├── settings.json
+├── hooks/
+├── agents/
+├── skills/
+└── commands/trellis/
+```
 
-| Category | Example paths | Purpose |
+| Category | Path | Purpose |
 | --- | --- | --- |
-| hooks | `.claude/hooks/`, `.codex/hooks/`, `.cursor/hooks/` | Inject session context, workflow-state, and sub-agent context. |
-| settings | `.claude/settings.json`, `.codex/hooks.json`, `.qoder/settings.json`, `.trae/hooks.json` | Tell the platform when to run hooks or plugins. |
-| agents | `.claude/agents/`, `.codex/agents/`, `.kiro/agents/`, `.zcode/cli/agents/` | Define agents such as `trellis-research`, `trellis-implement`, and `trellis-check`. |
-| skills | `.claude/skills/`, `.agents/skills/`, `.qoder/skills/` | Skills that auto-trigger or can be read by AI. |
-| commands/prompts/workflows | `.cursor/commands/`, `.github/prompts/`, `.devin/workflows/`, `.zcode/commands/` | Explicit user-invoked command or workflow entry points. |
+| hooks | `.claude/hooks/` | SessionStart injection. |
+| settings | `.claude/settings.json` | Tells Claude Code when to run hooks. |
+| agents | `.claude/agents/` | `trellis-research` and `trellis-implement` sub-agent definitions. |
+| skills | `.claude/skills/` | Skills that auto-trigger or can be read by AI. |
+| commands | `.claude/commands/trellis/` | Explicit user-invoked commands such as `/trellis:continue`. |
 
-When modifying a platform directory, also confirm whether `.trellis/workflow.md` still describes the same flow.
+When modifying a `.claude/` file, also confirm whether `.trellis/workflow.md` still describes the same flow.
 
 ## Meaning Of Template Hashes
 
@@ -67,12 +74,12 @@ Editable by default:
 - `.trellis/config.yaml`
 - `.trellis/spec/**`
 - `.trellis/scripts/**`
-- Platform hooks, settings, agents, skills, commands, prompts, and workflows
+- `.claude/` hooks, settings, agents, skills, and commands
 
 Do not edit by default:
 
 - Global npm install directory
-- `node_modules/@mindfoldhq/trellis`
+- `node_modules/@decade666/trellis`
 - Trellis GitHub repository source code
 - Concrete state files under `.trellis/.runtime/**`
 - Hash contents inside `.trellis/.template-hashes.json`

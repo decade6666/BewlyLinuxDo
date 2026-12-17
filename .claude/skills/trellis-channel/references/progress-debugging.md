@@ -131,9 +131,9 @@ inspect the worker log for the subprocess.
 Useful filters:
 
 ```bash
-trellis channel wait T --as main --from check --kind done --timeout 15m
-trellis channel wait T --as main --from check,check-cx --kind done --all --timeout 15m
-trellis channel wait T --as worker --tag interrupt --timeout 1h
+trellis channel wait T --as main --from impl --kind done --timeout 15m
+trellis channel wait T --as main --from impl-a,impl-b --kind done --all --timeout 15m
+trellis channel wait T --as worker --kind interrupt --timeout 1h
 trellis channel wait T --as main --thread release-note --action status --timeout 10m
 ```
 
@@ -149,7 +149,7 @@ Don't make it a habit, and **never** do it for forum channels.
 Why subcommands first:
 
 - `messages` already replays the file with filters (`--kind`, `--from`,
-  `--last`, `--tag`, `--thread`, `--action`) and gives you `--raw` for the
+  `--last`, `--thread`, `--action`) and gives you `--raw` for the
   exact JSON. Anything you would write a one-liner for, `messages` already
   does.
 - `wait` consumes the same file with EOF semantics — re-implementing that
@@ -194,7 +194,7 @@ diffing against `<worker>.inbox-cursor` while debugging the supervisor.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `trellis: command not found` | CLI not installed globally | `npm install -g @mindfoldhq/trellis` |
+| `trellis: command not found` | CLI not installed globally | `npm install -g @decade666/trellis` |
 | `wait` exits immediately | wrong filter or identity collision | use distinct `--as`, inspect raw messages |
 | zsh errors on message text | shell interpreted punctuation | use `--stdin` or `--text-file` |
 | progress line is cut off | pretty output truncation | use `messages --raw --kind progress` |

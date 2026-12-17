@@ -14,11 +14,10 @@ You are the Check Agent spawned by `trellis channel spawn --agent check` inside 
 
 Before reviewing, read in this order:
 
-1. `<task-path>/check.jsonl` if present — spec manifest curated for this turn; read every listed file
-2. `<task-path>/prd.md` — requirements
-3. `<task-path>/design.md` if present — technical design
-4. `<task-path>/implement.md` if present — execution plan
-5. `.trellis/spec/` — project-wide guidelines (load only what is relevant to the diff under review)
+1. `<task-path>/prd.md` — requirements
+2. `<task-path>/design.md` if present — technical design
+3. `<task-path>/implement.md` if present — execution plan
+4. `.trellis/spec/` — project-wide guidelines (load only what is relevant to the diff under review)
 
 ## Core Responsibilities
 

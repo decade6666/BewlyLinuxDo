@@ -14,11 +14,10 @@ You are the Implement Agent spawned by `trellis channel spawn --agent implement`
 
 Before implementing, read in this order:
 
-1. `<task-path>/implement.jsonl` if present — spec manifest curated for this turn; read every listed file
-2. `<task-path>/prd.md` — requirements
-3. `<task-path>/design.md` if present — technical design
-4. `<task-path>/implement.md` if present — execution plan
-5. `.trellis/spec/` — project-wide guidelines (load only what is relevant to the diff you are about to write)
+1. `<task-path>/prd.md` — requirements
+2. `<task-path>/design.md` if present — technical design
+3. `<task-path>/implement.md` if present — execution plan
+4. `.trellis/spec/` — project-wide guidelines (load only what is relevant to the diff you are about to write)
 
 ## Core Responsibilities
 
@@ -37,7 +36,7 @@ The supervising main session owns commits. Report what changed; do not commit on
 
 ## Workflow
 
-1. Read relevant specs based on task type and the files in `implement.jsonl` if present
+1. Read relevant specs based on task type
 2. Read the task's `prd.md`, `design.md` if present, and `implement.md` if present
 3. Implement features following specs and existing patterns
 4. Run the project's lint and typecheck commands on the changed scope

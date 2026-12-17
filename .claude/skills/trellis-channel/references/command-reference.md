@@ -201,7 +201,7 @@ trellis channel interrupt <name> [text]
 Behavior:
 - Appends an `interrupt` event with `reason: "user"` and a replacement
   instruction body; supervisor performs provider-level interrupt where
-  supported (Claude `/interrupt`, Codex turn cancel).
+  supported (Claude `/interrupt`).
 - Prints the appended event JSON on stdout.
 
 ---
@@ -214,7 +214,7 @@ Behavior:
 trellis channel spawn <name>
   [--scope project|global]
   [--agent <agent-name>]                  # loads .trellis/agents/<name>.md
-  [--provider claude|codex]               # overrides agent file
+  [--provider claude]                     # overrides agent file
   [--as <worker-name>]                    # default: agent name
   [--cwd <path>]
   [--model <id>]
@@ -236,8 +236,7 @@ trellis channel spawn <name>
 
 Behavior:
 - Provider is validated against the adapter registry
-  (`packages/cli/src/commands/channel/adapters/`); current: `claude`,
-  `codex`.
+  (`packages/cli/src/commands/channel/adapters/`); current: `claude`.
 - Worker stays inbox-idle until the first `send --to <worker>`.
 - Records a `spawned` event with `pid`, `provider`, `agent`, `files`,
   `manifests`.
@@ -251,7 +250,7 @@ Behavior:
 ```bash
 trellis channel run [name?]
   [--agent <name>]
-  [--provider claude|codex]
+  [--provider claude]
   [--as <worker-name>]
   [--cwd <path>]
   [--model <id>]
@@ -436,7 +435,7 @@ Behavior:
 | Command | Purpose |
 |---|---|
 | `channel __supervisor <channel> <worker> <config>` | Forked entry point invoked by `spawn`. Do not invoke directly. |
-| `channel __parse-trace <adapter> <file>` | Dev helper — replays a recorded stream-json / wire trace through the matching adapter and prints the resulting channel events. Adapter is validated against the provider registry. |
+| `channel __parse-trace <file>` | Dev helper — replays a recorded Claude stream-json trace through the parser and prints the resulting channel events. |
 
 ---
 
@@ -477,3 +476,4 @@ Forum channels are event-sourced; use the CLI reducers
   pipe); diagnostic notes go to stderr.
 - **Errors** go through `chalk.red("Error:")` to stderr and `exit 1`.
 - **`wait` timeout** specifically exits **124**.
+

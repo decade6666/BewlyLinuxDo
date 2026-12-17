@@ -1,56 +1,41 @@
 # Change Local Agents
 
-When the user wants to change `trellis-research`, `trellis-implement`, or `trellis-check` behavior, edit platform agent files in the user project.
+When the user wants to change `trellis-research` or `trellis-implement` behavior, edit the agent file in `.claude/agents/`. Channel-runtime workers are separate (`.trellis/agents/`).
 
 ## Read These Files First
 
-1. Target platform agent directory
+1. `.claude/agents/`
 2. `.trellis/workflow.md` Phase 2 / research routing
 3. Current task `prd.md`
-4. Current task `implement.jsonl` / `check.jsonl`
-5. Relevant hook or agent prelude
+4. The relevant `.trellis/spec/<package>/<layer>/index.md`
 
-## Common Paths
+## Paths
 
-| Platform | Path |
+| Agent | Path |
 | --- | --- |
-| Claude Code | `.claude/agents/trellis-*.md` |
-| Cursor | `.cursor/agents/trellis-*.md` |
-| OpenCode | `.opencode/agents/trellis-*.md` |
-| Codex | `.codex/agents/trellis-*.toml` |
-| Kiro | `.kiro/agents/trellis-*.json` |
-| Gemini CLI | `.gemini/agents/trellis-*.md` |
-| Qoder | `.qoder/agents/trellis-*.md` |
-| CodeBuddy | `.codebuddy/agents/trellis-*.md` |
-| Factory Droid | `.factory/droids/trellis-*.md` |
-| Pi Agent | `.pi/agents/trellis-*.md` |
-| Reasonix | `.reasonix/skills/trellis-*/SKILL.md` (subagent frontmatter) |
-| ZCode | `.zcode/cli/agents/trellis-*.md` |
+| Implement (main-session dispatch) | `.claude/agents/trellis-implement.md` |
+| Research | `.claude/agents/trellis-research.md` |
+| Channel runtime implement | `.trellis/agents/implement.md` |
+| Channel runtime check | `.trellis/agents/check.md` |
 
-Use the actual paths in the user project as authoritative.
+Editing a `.claude/agents/` file does not change channel-runtime worker behavior, and vice versa.
 
 ## Common Needs
 
 | Need | Which agent to edit |
 | --- | --- |
 | Research must write files, not only reply in chat | `trellis-research` |
-| Certain local specs must be read before implementation | `trellis-implement` + `implement.jsonl` configuration rules |
-| Specific commands must run during checking | `trellis-check` |
+| Certain local specs must be read before implementation | `trellis-implement` read steps |
 | Agent must not modify certain directories | The corresponding agent's write boundary instructions |
-| Agent output format must be fixed | The corresponding agent's final/reporting instructions |
+| Agent output format must be fixed | The corresponding agent's report instructions |
 
 ## Modification Principles
 
-1. **Preserve role boundaries**: research investigates and persists; implement writes implementation; check reviews and fixes.
-2. **Do not hard-code project specs into agents**: long-term specs belong in `.trellis/spec/`; agents are responsible for reading them.
-3. **Make read order explicit**: active task -> PRD -> info -> JSONL -> spec/research.
-4. **Make write boundaries explicit**: which directories may be written and which may not.
-5. **Synchronize across platforms**: when the user configured multiple platforms, decide whether to change only the current platform or all platform agents.
+1. **Preserve role boundaries**: research investigates and persists; implement writes code.
+2. **Do not hard-code project specs into agents**: long-term specs belong in `.trellis/spec/`; agents read them.
+3. **Keep the read order**: `prd.md` -> `design.md` if present -> `implement.md` if present -> relevant spec index.
+4. **Make write boundaries explicit**: which files may be written and which may not.
 
-## Agent Pull Platforms
+## The Self-Loading Model
 
-If an agent file contains a prelude for "read task/context after startup," do not remove those steps when editing. Otherwise the agent will work only from chat context and bypass Trellis's core mechanism.
-
-## Hook Push Platforms
-
-If context is injected by a hook, the agent file should still retain responsibility boundaries. Do not remove PRD/spec requirements from the agent just because a hook injects context.
+`trellis-implement` reads its own context from the task directory; nothing is injected. Its dispatch prompt starts with `Active task: <task dir>`. If you change the read steps, keep that path usable and keep the agent able to locate `prd.md` and the relevant spec index.

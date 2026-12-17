@@ -8,7 +8,7 @@
 
 1. **Explain workflow phases**: Plan, Execute, Finish.
 2. **Define skill routing**: which skill or agent the AI should use when the user expresses a certain intent.
-3. **Provide workflow-state prompt blocks**: hooks can inject the prompt block for the current state into the conversation.
+3. **Define next actions per phase**: the AI reads the file and decides where to continue.
 
 ## Current Phase Model
 
@@ -22,33 +22,16 @@ Each phase contains numbered steps, such as `1.3 Configure context`. These numbe
 
 ## Skill Routing
 
-`workflow.md` separates routing by platform capability:
+Claude Code supports both paths:
 
-- Platforms with sub-agent support: dispatch `trellis-implement` by default for implementation and `trellis-check` for checking.
-- Platforms without sub-agent support: the main session reads skills such as `trellis-before-dev`, then executes directly.
+- Medium and large tasks: create a task, write `prd.md`, then dispatch a `trellis-implement` sub-agent (see `trellis-relay`).
+- Small tasks: the main session implements directly.
 
-When changing local AI behavior, update the routing descriptions in `workflow.md` first, then check whether the corresponding platform skill, command, or agent files need to stay in sync.
+When changing local AI behavior, update the routing descriptions in `workflow.md` first, then check whether the corresponding `.claude/` skill, command, or agent files need to stay in sync.
 
-## Workflow-State Prompt Blocks
+## Phase Model And Routing
 
-The bottom of `workflow.md` can contain state blocks like this:
-
-```text
-[workflow-state:no_task]
-...
-[/workflow-state:no_task]
-```
-
-Hooks choose the right block based on current task status and inject it into the conversation. Common states include:
-
-| State | Meaning |
-| --- | --- |
-| `no_task` | The current session has no active task. |
-| `planning` | The task is still in requirements, research, or context configuration. |
-| `in_progress` | The task has entered implementation and checking. |
-| `completed` | The task is complete and waiting for wrap-up or archive. |
-
-If the user wants to change policies such as "whether to create a task when there is no task," "when task creation may be skipped," or "whether sub-agents are required," edit these state blocks and the routing table above them.
+If the user wants to change policies such as "whether to create a task when there is no task," "when task creation may be skipped," or "whether sub-agents are required," edit the Phase Index and the routing table in `workflow.md`.
 
 ## Local Modification Patterns
 
@@ -57,19 +40,19 @@ Common changes:
 | Goal | Edit point |
 | --- | --- |
 | Add a phase | Update the Phase Index, phase body, routing, and state blocks. |
-| Change task creation policy | Update the `no_task` state block and Phase 1 description. |
+| Change task creation policy | Update the Phase Index and Phase 1 description. |
 | Change the default implementation/check path | Update Phase 2 and skill routing. |
 | Change the wrap-up flow | Update Phase 3 and `finish-work` related descriptions. Note the current split: Phase 3.4 = AI-driven code commits (batched, user-confirmed), Phase 3.5 = `/finish-work` (archive + record session). `/finish-work` refuses to run if the working tree is dirty. |
-| Change platform differences | Update routing descriptions grouped by platform. |
+| Change when to dispatch a sub-agent | Update the Phase Index and Phase 2 description. |
 
 After editing, make the AI reread `.trellis/workflow.md`; do not assume the flow from the old conversation is still valid.
 
-## Relationship To Platform Files
+## Relationship To `.claude/` Files
 
-`workflow.md` is the semantic center of the local workflow, but each platform can also have its own entry files:
+`workflow.md` is the semantic center of the local workflow, but `.claude/` also has entry files:
 
 - skills, such as `trellis-brainstorm` and `trellis-check`.
 - commands/prompts/workflows, such as continue and finish-work.
-- hooks, such as session-start or workflow-state injection.
+- hooks, such as SessionStart injection.
 
-If only `workflow.md` changes, platform entry files may still contain old language. When the user wants to change "what the AI actually does," also inspect the relevant platform directory.
+If only `workflow.md` changes, the `.claude/` entry files may still contain old language. When the user wants to change "what the AI actually does," also inspect `.claude/skills/`, `.claude/agents/`, and `.claude/commands/`.

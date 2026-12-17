@@ -7,7 +7,7 @@ When the user wants to change the engineering conventions AI follows, add new sp
 1. `.trellis/config.yaml`
 2. `.trellis/spec/`
 3. `.trellis/workflow.md` planning artifact guidance and Phase 3.3
-4. Current task `implement.jsonl` / `check.jsonl`
+4. The current task's `prd.md`
 
 ## Common Needs
 
@@ -18,7 +18,7 @@ When the user wants to change the engineering conventions AI follows, add new sp
 | Adjust monorepo packages | `packages` in `.trellis/config.yaml` |
 | Change default package | `default_package` in `.trellis/config.yaml` |
 | Control spec scanning scope | `spec_scope` in `.trellis/config.yaml` |
-| Make a task read a new spec | Task `implement.jsonl` / `check.jsonl` |
+| Make the implement agent read a new layer | Mention it in the task's `design.md` / `implement.md`, or update the read steps in `.claude/agents/trellis-implement.md` |
 
 ## Add A Spec Layer
 
@@ -45,14 +45,9 @@ Monorepo example:
 - Quality Check.
 - Links to specific guideline files.
 
-## Update Context
+## How The Implement Agent Finds Specs
 
-Adding a spec does not mean every task automatically reads it. The current task must reference it in JSONL:
-
-```bash
-python3 ./.trellis/scripts/task.py add-context <task> implement ".trellis/spec/webapp/security/index.md" "Security conventions"
-python3 ./.trellis/scripts/task.py add-context <task> check ".trellis/spec/webapp/security/index.md" "Security review rules"
-```
+Adding a spec does not mean every task automatically reads it. `trellis-implement` reads the relevant `.trellis/spec/<package>/<layer>/index.md` for the files it changes. Keep each layer's `index.md` discoverable and name the layer in the task's plan when the work is non-obvious.
 
 ## Change Monorepo Packages
 
@@ -80,4 +75,4 @@ Use this output to confirm AI can see the correct packages and spec layers.
 - Specs are user project conventions and can be changed according to project needs.
 - Do not put temporary task information into specs; put temporary information in the task.
 - Do not put long-term conventions only in agents or commands; preserve them in specs.
-- After changing spec structure, check whether existing task JSONL files still point to files that exist.
+- After changing spec structure, check that `index.md` links still point to files that exist.

@@ -8,9 +8,9 @@ platform-specific blocks.
 
 Platform marker syntax in workflow.md:
 
-    [Claude Code, Cursor, ...]
+    [Claude Code]
     agent-capable content
-    [/Claude Code, Cursor, ...]
+    [/Claude Code]
 
 Provides:
     get_phase_index   - Extract the Phase Index section (no --step)
@@ -64,8 +64,9 @@ def get_phase_index() -> str:
 
     SessionStart and no-step phase context use this small summary as their
     orientation payload. Detailed Phase 1/2/3 instructions are loaded with
-    ``get_step`` on demand. ``[workflow-state:STATUS]`` tag blocks are
-    consumed by the per-turn hook, so they're stripped from this output.
+    ``get_step`` on demand. ``[workflow-state:STATUS]`` tag blocks were removed
+    from current workflow.md; they are still stripped here so an older,
+    user-modified workflow.md does not leak raw markers.
     """
     text = _read_workflow()
     lines = text.splitlines()
@@ -87,8 +88,8 @@ def get_phase_index() -> str:
         end = len(lines)
 
     section = "\n".join(lines[start:end]).rstrip()
-    # Strip [workflow-state:STATUS]...[/workflow-state:STATUS] blocks since
-    # they're injected separately by inject-workflow-state.py per-turn.
+    # Strip [workflow-state:STATUS]...[/workflow-state:STATUS] blocks. Current
+    # workflow.md ships none; the tolerant no-op keeps legacy files clean.
     import re as _re
     tag_re = _re.compile(
         r"\[workflow-state:([A-Za-z0-9_-]+)\]\s*\n.*?\n\s*\[/workflow-state:\1\]\n?",
@@ -132,7 +133,7 @@ def get_step(step_id: str) -> str:
 
 
 def _platform_matches(platform: str, block_names: list[str]) -> bool:
-    """Case-insensitive fuzzy match: accept 'cursor', 'Cursor', 'claude-code', 'Claude Code'."""
+    """Case-insensitive fuzzy match: accept 'claude-code' or 'Claude Code'."""
     needle = platform.lower().replace("-", "").replace("_", "").replace(" ", "")
     for name in block_names:
         hay = name.lower().replace("-", "").replace("_", "").replace(" ", "")
@@ -141,30 +142,26 @@ def _platform_matches(platform: str, block_names: list[str]) -> bool:
     return False
 
 
+_PLATFORM_MARKER_LABELS: dict[str, str] = {
+    # workflow.md marker blocks label the platform with its product name, but
+    # callers pass the stable id instead (`--platform {{CLI_FLAG}}` in the
+    # start / continue commands). `_platform_matches` only strips punctuation,
+    # so an id that is not its label-minus-spaces never matches and
+    # `filter_platform` drops the block WITHOUT error — the section just comes
+    # back empty. Keep the Claude entry for that reason.
+    "claude": "Claude Code",
+}
+
+
 def resolve_effective_platform(platform: str, config: dict) -> str:
-    """Map ``codex`` to a dispatch-mode-namespaced virtual platform name.
+    """Resolve a platform id to the marker label workflow.md uses.
 
-    When ``--platform codex`` is passed, return ``"codex-inline"`` (default)
-    or ``"codex-sub-agent"`` based on ``.trellis/config.yaml`` ``codex.dispatch_mode``.
-    ``filter_platform`` then surfaces blocks whose marker lists include the
-    namespaced name (e.g. ``[codex-sub-agent, ...]`` or ``[codex-inline, Kilo,
-    Antigravity, Devin]``).
-
-    Default is ``inline`` because Codex sub-agents run with ``fork_turns="none"``
-    isolation and can't inherit the parent session's task context — inline
-    keeps the main agent in charge so context isn't lost. Invalid / missing
-    values also fall back to inline.
-
-    Other platforms are returned unchanged.
+    The ``config`` argument is accepted for signature compatibility with older
+    call sites; no platform-specific dispatch mode is read from it anymore.
     """
-    if platform == "codex":
-        mode = "inline"
-        codex_cfg = config.get("codex") if isinstance(config, dict) else None
-        if isinstance(codex_cfg, dict):
-            cfg_mode = codex_cfg.get("dispatch_mode")
-            if cfg_mode in ("inline", "sub-agent"):
-                mode = cfg_mode
-        return f"codex-{mode}"
+    label = _PLATFORM_MARKER_LABELS.get(platform.strip().lower())
+    if label:
+        return label
     return platform
 
 

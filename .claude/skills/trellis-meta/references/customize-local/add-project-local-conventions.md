@@ -8,7 +8,7 @@ Often the user does not need to change Trellis mechanics; they need local AI to 
 | --- | --- |
 | Rules code must follow | `.trellis/spec/<layer>/` |
 | Cross-layer thinking methods | `.trellis/spec/guides/` |
-| AI capability for a project-specific flow | Platform-local skill |
+| AI capability for a project-specific flow | `.claude/skills/` project-local skill |
 | One-off task material | `.trellis/tasks/<task>/` |
 | Session summary | `.trellis/workspace/<developer>/journal-N.md` |
 
@@ -48,8 +48,6 @@ This skill documents this repository's Trellis customizations only.
 - ...
 ```
 
-For multi-platform projects, place equivalent versions in other platform skill directories, or use `.agents/skills/` for platforms that support the shared layer.
-
 ## Write To `.trellis/spec/`
 
 If the content is a coding convention, write it to spec. Examples:
@@ -62,14 +60,9 @@ If the content is a coding convention, write it to spec. Examples:
 
 After writing it, update the corresponding `index.md` so AI can find the new rule from the entry point.
 
-## Make The Current Task Use New Conventions
+## Make The Implement Agent Use New Conventions
 
-After writing a spec, add it to the current task context:
-
-```bash
-python3 ./.trellis/scripts/task.py add-context <task> implement ".trellis/spec/backend/error-handling.md" "Error handling conventions"
-python3 ./.trellis/scripts/task.py add-context <task> check ".trellis/spec/backend/error-handling.md" "Review error handling"
-```
+The implement agent reads the relevant `.trellis/spec/<package>/<layer>/index.md` for the files it changes. When a new rule is non-obvious, name it in the task's `design.md` / `implement.md`, or link it from the layer `index.md` so the agent reaches it.
 
 ## Do Not Store Project-Private Rules In `trellis-meta`
 

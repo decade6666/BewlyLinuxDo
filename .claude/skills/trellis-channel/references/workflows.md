@@ -5,7 +5,7 @@ Use these patterns by intent. Prefer durable channels for multi-round work and
 
 ## Pattern A: Multi-round Brainstorm
 
-Use when the user says "和 codex/claude 讨论一下", "brainstorm", or "拉一个 agent
+Use when the user says "和另一个 agent 讨论一下", "brainstorm", or "拉一个 agent
 进来一起看".
 
 ```bash
@@ -13,16 +13,16 @@ trellis channel create brainstorm-storage-layer --by main \
   --task .trellis/tasks/05-XX-storage-adapter
 
 trellis channel spawn brainstorm-storage-layer \
-  --agent architect --provider codex \
+  --agent architect \
   --file .trellis/tasks/05-XX-storage-adapter/prd.md \
   --file .trellis/tasks/05-XX-storage-adapter/design.md \
-  --as cx-arch --timeout 30m
+  --as peer-arch --timeout 30m
 
 trellis channel send brainstorm-storage-layer \
-  --as main --to cx-arch --text-file /tmp/brainstorm-r1.md
+  --as main --to peer-arch --text-file /tmp/brainstorm-r1.md
 
 trellis channel wait brainstorm-storage-layer \
-  --as main --kind done --from cx-arch --timeout 10m
+  --as main --kind done --from peer-arch --timeout 10m
 ```
 
 Do not stop after one answer. Read the answer, identify vague areas, send a
@@ -46,7 +46,7 @@ Every probe should request concrete file paths, commands, schema, rejected
 alternatives, and release-blocking issues. Reject hedging when a decision is
 needed.
 
-## Pattern B: Implement / Check Agent
+## Pattern B: Implement Worker
 
 Use when the user asks to dispatch implementation or review work.
 
@@ -55,21 +55,19 @@ TASK=.trellis/tasks/05-12-foo
 trellis channel create cr-foo --task "$TASK" --by main
 
 trellis channel spawn cr-foo \
-  --agent check \
-  --jsonl "$TASK/check.jsonl" \
+  --agent implement \
   --file "$TASK/prd.md" \
   --file "$TASK/design.md" \
   --file "$TASK/implement.md" \
   --cwd "$PWD" --timeout 15m
 
-trellis channel send cr-foo --as main --to check --text-file /tmp/cr-brief.md
-trellis channel wait cr-foo --as main --kind done --from check --timeout 15m
-trellis channel messages cr-foo --kind message --from check --tag final_answer
+trellis channel send cr-foo --as main --to implement --text-file /tmp/cr-brief.md
+trellis channel wait cr-foo --as main --kind done --from implement --timeout 15m
+trellis channel messages cr-foo --kind message --from implement --last 1 --raw
 ```
 
-For implement work, use `--agent implement` and send an implementation brief.
-For check work, include the exact diff scope, relevant specs, and validation
-already run.
+Send an implementation brief: goal, acceptance, files in scope, and the
+validation to run.
 
 ## Pattern C: Parallel Reviewers
 
@@ -78,17 +76,17 @@ Use one channel and distinct worker names.
 ```bash
 trellis channel create cr-feature --by main --ephemeral
 
-trellis channel spawn cr-feature --agent check \
-  --jsonl "$TASK/check.jsonl" --file "$TASK/prd.md" --file "$TASK/design.md" \
+trellis channel spawn cr-feature --agent implement --as impl-a \
+  --file "$TASK/prd.md" --file "$TASK/design.md" \
   --timeout 15m
 
-trellis channel spawn cr-feature --agent check --provider codex --as check-cx \
-  --jsonl "$TASK/check.jsonl" --file "$TASK/prd.md" --file "$TASK/design.md" \
+trellis channel spawn cr-feature --agent implement --as impl-b \
+  --file "$TASK/prd.md" --file "$TASK/design.md" \
   --timeout 15m
 
-trellis channel send cr-feature --as main --to check --text-file /tmp/cr-brief.md
-trellis channel send cr-feature --as main --to check-cx --text-file /tmp/cr-brief.md
-trellis channel wait cr-feature --as main --kind done --from check,check-cx --all --timeout 15m
+trellis channel send cr-feature --as main --to impl-a --text-file /tmp/brief-a.md
+trellis channel send cr-feature --as main --to impl-b --text-file /tmp/brief-b.md
+trellis channel wait cr-feature --as main --kind done --from impl-a,impl-b --all --timeout 15m
 ```
 
 `--all` means every listed worker must emit a matching event.
@@ -96,7 +94,7 @@ trellis channel wait cr-feature --as main --kind done --from check,check-cx --al
 ## Pattern D: One-shot Worker
 
 ```bash
-trellis channel run --provider codex --message "say hi in 3 words" --timeout 1m
+trellis channel run --message "say hi in 3 words" --timeout 1m
 trellis channel run --agent plan --message-file /tmp/plan-question.md --timeout 10m
 ```
 
